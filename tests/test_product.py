@@ -1,4 +1,6 @@
-from src.product import Category, Product
+import pytest
+
+from src.product import Category, Product, ProductIterator
 
 
 def test_product_init():
@@ -134,3 +136,59 @@ def test_price_decrease(monkeypatch):
 
     phone.price = 10000
     assert phone.price == 20000
+
+
+def test_product_add():
+    """Проверяет сложение стоимости запасов двух товаров."""
+    phone = Product("Samsung", "Смартфон", 50000, 10)
+    iphone = Product("iPhone", "Смартфон", 80000, 5)
+    assert phone + iphone == 900000
+
+
+def test_product_str():
+    """Проверяет строковое представление товара."""
+    phone = Product("Samsung", "Смартфон", 50000, 10)
+
+    assert str(phone) == "Samsung, 50000 руб. Остаток: 10 шт."
+
+
+def test_category_str():
+    """Проверяет строковое представление категории."""
+    phone = Product("Samsung", "Смартфон", 50000, 10)
+    iphone = Product("iPhone", "Смартфон", 80000, 5)
+
+    category = Category("Смартфоны", "Телефоны", [phone, iphone])
+
+    assert str(category) == "Смартфоны, количество продуктов: 15 шт."
+
+
+def test_empty_category():
+    """Проверяет строковое представление пустой категории."""
+    category = Category("Телевизоры", "Техника", [])
+
+    assert str(category) == "Телевизоры, количество продуктов: 0 шт."
+
+
+def test_product_iterator():
+    """Проверяет последовательный перебор товаров."""
+    phone = Product("Samsung", "Смартфон", 50000, 10)
+    iphone = Product("iPhone", "Смартфон", 80000, 5)
+
+    category = Category("Смартфоны", "Телефоны", [phone, iphone])
+    iterator = ProductIterator(category)
+
+    assert iter(iterator) is iterator
+    assert next(iterator) is phone
+    assert next(iterator) is iphone
+
+    with pytest.raises(StopIteration):
+        next(iterator)
+
+
+def test_empty_product_iterator():
+    """Проверяет перебор пустой категории."""
+    category = Category("Телевизоры", "Техника", [])
+    iterator = ProductIterator(category)
+
+    with pytest.raises(StopIteration):
+        next(iterator)
